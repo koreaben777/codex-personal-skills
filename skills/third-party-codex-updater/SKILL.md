@@ -15,7 +15,7 @@ python "${CODEX_SKILLS_DIR:-${CODEX_HOME:-$HOME/.codex}/skills}/third-party-code
 
 - Apply automatically only when the update path is official and low-risk:
   - `codex-fable5@fablecodex`: clean local repo, fast-forward only, tests pass, then `codex plugin add`.
-  - `ponytail@ponytail`: `codex plugin marketplace upgrade ponytail`, then `codex plugin add`.
+  - `ponytail@ponytail`: `codex plugin marketplace upgrade ponytail`, then `codex plugin add`. When `ponytail@ponytail-stable` is enabled, only report the upstream release and leave installation to a reviewed update.
 - Do not auto-merge or replace:
   - `archify`, `graphify`, and `open-code-review-delegate`: compare their official versions and report manual review; do not overwrite installed skills, Graphify's tool environment, or the local OCR compatibility normalization.
   - `animation-vocabulary`, `apple-design`, `emil-design-eng`, `improve-animations`, and `review-animations`: report manual review only until an upstream source is explicitly recorded.

@@ -165,6 +165,21 @@ def update_ponytail(results, apply_safe):
     if not apply_safe:
         add_result(results, "ponytail", "checked", latest=latest)
         return
+    selected = run(["codex", "plugin", "list", "--marketplace", "ponytail-stable", "--json"])
+    if selected["code"] != 0:
+        add_result(results, "ponytail", "check-failed", "could not check the pinned installation", latest=latest)
+        return
+    try:
+        installed = json.loads(selected["out"])["installed"]
+    except (json.JSONDecodeError, KeyError):
+        add_result(results, "ponytail", "check-failed", "invalid installed plugin list", latest=latest)
+        return
+    for plugin in installed:
+        if plugin.get("pluginId") == "ponytail@ponytail-stable" and plugin.get("enabled"):
+            current = plugin.get("version")
+            add_result(results, "ponytail", version_status(current, latest),
+                       "local pinned copy requires review before updating", current=current, latest=latest)
+            return
     upgrade = run(["codex", "plugin", "marketplace", "upgrade", "ponytail", "--json"], timeout=180)
     install = run(["codex", "plugin", "add", "ponytail@ponytail", "--json"], timeout=120)
     if upgrade["code"] == 0 and install["code"] == 0:
@@ -242,7 +257,7 @@ def check_superpowers(results, apply_safe):
 
 
 def check_agency(results):
-    baseline = "fc5a192e7e0f2fad0d74686d9165435e410869a8"
+    baseline = "8ae6164602c95ca78828b148b9052460ee426885"
     paths = [
         "engineering/engineering-codebase-onboarding-engineer.md",
         "engineering/engineering-technical-writer.md",

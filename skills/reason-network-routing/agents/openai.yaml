@@ -1,0 +1,6 @@
+interface:
+  display_name: "Reason Network Routing"
+  short_description: "Reason 에이전트 대상 선택, 요청 전달과 응답 확인"
+  default_prompt: "Use $reason-network-routing to find the right connected agent and handle my request within its authorized scope."
+policy:
+  allow_implicit_invocation: true

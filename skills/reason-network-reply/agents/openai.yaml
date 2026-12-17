@@ -1,0 +1,6 @@
+interface:
+  display_name: "Reason Network Reply"
+  short_description: "Reason 수신 요청 확인과 정확한 대상 회신, 중복 전송 방지"
+  default_prompt: "Use $reason-network-reply to check the incoming Reason request and send an authorized reply to the verified session."
+policy:
+  allow_implicit_invocation: true

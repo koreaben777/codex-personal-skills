@@ -40,6 +40,8 @@ skills=(
   general-review-loop
   pair-agent-sync
   project-outline-update
+  reason-network-routing
+  reason-network-reply
   route-developer-review
   refresh-repo-status
   third-party-codex-updater

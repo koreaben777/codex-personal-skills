@@ -1,6 +1,6 @@
 # Codex Personal Skills
 
-Codex App / Codex CLI에서 쓰는 개인 스킬 8개와 Claude Code 전용 스킬 2개를 검토·설치할 수 있게 묶은 공개 저장소입니다. 검토·저장소 변경 계열 스킬은 명시 호출 전용이며, `aside-workflow`, `pair-agent-sync`, `project-outline-update`, `video-to-md`는 요청 목적이 명확히 일치할 때 자동으로 선택될 수 있습니다.
+Codex App / Codex CLI에서 쓰는 개인 스킬 10개와 Claude Code 전용 스킬 2개를 검토·설치할 수 있게 묶은 공개 저장소입니다. 검토·저장소 변경 계열 스킬은 명시 호출 전용이며, `aside-workflow`, `pair-agent-sync`, `project-outline-update`, `reason-network-routing`, `reason-network-reply`, `video-to-md`는 요청 목적이 명확히 일치할 때 자동으로 선택될 수 있습니다.
 
 ## 빠른 시작
 
@@ -19,6 +19,8 @@ $aside-workflow
 $general-review-loop
 $pair-agent-sync
 $project-outline-update
+$reason-network-routing
+$reason-network-reply
 $route-developer-review
 $refresh-repo-status
 $third-party-codex-updater
@@ -41,10 +43,12 @@ ls "${CODEX_SKILLS_DIR:-${CODEX_HOME:-$HOME/.codex}/skills}"
 | `project-outline-update` | 프로젝트 개요서·현황 문서를 현재 파일과 이전 작업 근거에 맞춰 갱신하고 싶을 때 | 관련 로컬 자료 읽기 권한; Notion·Claude·goose 자료는 존재할 때만 |
 | `aside-workflow` | Aside Browser 작업을 MCP와 CLI 중 어느 경로로 처리할지 안전하게 정하고 싶을 때 | Aside Browser, Aside MCP 또는 `aside` CLI |
 | `general-review-loop` | 같은 프로젝트에 Developer·Review Team 스레드가 이미 있고, Planner 입장에서 한 번의 리뷰·fixback 사이클을 닫고 싶을 때 | 기존 Developer·Review Team 스레드 |
+| `reason-network-routing` | 연결된 에이전트를 찾거나 요청을 전달하고 답변을 확인할 때 | Reason Network 연결 |
+| `reason-network-reply` | 수신 요청의 발신자를 확인하고 중복 없이 회신할 때 | Reason Network 연결과 사용자 회신 승인 |
 | `route-developer-review` | Planner·Developer·Review Team 3역할로 구현 증거 확인, 독립 리뷰, 승인 게이트를 돌리고 싶을 때 | 기존 3역할 스레드 |
-| `video-to-md` | 영상·화면녹화 내용을 영상을 못 보는 사람·에이전트가 숙지할 수 있는 마크다운으로 정리하고 싶을 때 | `ffmpeg`/`ffprobe`. 음성 전사는 whisper 계열이 있을 때만(선택) |
+| `video-to-md` | 영상·화면녹화를 마크다운으로 문서화하거나 업무 절차와 입력값을 정밀 분석할 때 | 기본 영상 인식 우선. 로컬 분석 시 `ffmpeg`/`ffprobe`, 음성 전사는 선택 |
 
-혼자 작업하는 일반적인 저장소라면 위 두 개(`refresh-repo-status`, `third-party-codex-updater`)부터 쓰는 것이 가장 부담이 없습니다. 나머지는 각각 외부 도구나 다중 스레드 구성이 전제입니다(`video-to-md`는 `ffmpeg`만 있으면 됩니다).
+혼자 작업하는 일반적인 저장소라면 위 두 개(`refresh-repo-status`, `third-party-codex-updater`)부터 쓰는 것이 가장 부담이 없습니다. 나머지는 스킬별로 필요한 도구나 스레드 구성을 위 표에서 확인하세요.
 
 ## Claude Code 전용 스킬
 
@@ -76,7 +80,7 @@ CODEX_SKILLS_DIR="$HOME/.agents/skills" ./install.sh
 CODEX_SKILLS_DIR="$HOME/.agents/skills" ./install.sh --force
 ```
 
-`install.sh`는 여덟 스킬 디렉터리를 통째로 복사합니다. 스킬 본문 외에 다음 파일이 실행에 필요하므로 일부만 골라 복사할 때도 함께 가져가야 합니다.
+`install.sh`는 열 스킬 디렉터리를 통째로 복사합니다. 스킬 본문 외에 다음 파일이 실행에 필요하므로 일부만 골라 복사할 때도 함께 가져가야 합니다.
 
 | 스킬 | 필수 파일 |
 | --- | --- |
@@ -84,6 +88,8 @@ CODEX_SKILLS_DIR="$HOME/.agents/skills" ./install.sh --force
 | `general-review-loop` | `SKILL.md`, `agents/openai.yaml` |
 | `pair-agent-sync` | `SKILL.md`, `scan_pair.py` |
 | `project-outline-update` | `SKILL.md`, `agents/openai.yaml` |
+| `reason-network-routing` | `SKILL.md`, `agents/openai.yaml` |
+| `reason-network-reply` | `SKILL.md`, `agents/openai.yaml` |
 | `route-developer-review` | `SKILL.md`, `agents/openai.yaml`, `references/contracts.md` |
 | `refresh-repo-status` | `SKILL.md`, `agents/openai.yaml` |
 | `third-party-codex-updater` | `SKILL.md`, `agents/openai.yaml`, `scripts/check_updates.py` |
@@ -97,13 +103,13 @@ git pull
 ./install.sh --force
 ```
 
-`--force`는 이 저장소의 여덟 스킬만 교체하며, 같은 폴더의 다른 스킬은 건드리지 않습니다. Claude Code 전용 스킬은 `./install.sh --claude --force`로 따로 갱신합니다. 설치본을 직접 수정해 쓰고 있다면 실행 전에 diff를 확인하세요.
+`--force`는 이 저장소의 열 스킬만 교체하며, 같은 폴더의 다른 스킬은 건드리지 않습니다. Claude Code 전용 스킬은 `./install.sh --claude --force`로 따로 갱신합니다. 설치본을 직접 수정해 쓰고 있다면 실행 전에 diff를 확인하세요.
 
 ### 제거
 
 ```bash
 skills_dir="${CODEX_SKILLS_DIR:-${CODEX_HOME:-$HOME/.codex}/skills}"
-for s in aside-workflow general-review-loop pair-agent-sync project-outline-update route-developer-review refresh-repo-status third-party-codex-updater video-to-md; do
+for s in aside-workflow general-review-loop pair-agent-sync project-outline-update reason-network-routing reason-network-reply route-developer-review refresh-repo-status third-party-codex-updater video-to-md; do
   rm -rf "$skills_dir/$s"
 done
 ```
@@ -128,6 +134,7 @@ done
 
 - `gh auth status`로 확인되는 인증된 `gh` CLI와 네트워크 접근
 - 업데이트 대상의 로컬 clone과 `codex plugin` 명령
+- `ponytail@ponytail-stable`이 활성화되어 있으면 자동 업데이트 없이 버전만 비교
 - 기본 clone 위치는 `~/Documents/Codex`이며, 다른 위치는 아래 환경변수로 지정
 
 ```bash
@@ -174,9 +181,11 @@ python "$CODEX_SKILLS_DIR/third-party-codex-updater/scripts/check_updates.py" --
 
 **`video-to-md`**
 
-- `ffmpeg`/`ffprobe`가 `PATH`에 있어야 동작(없으면 수행 불가로 명시)
-- 오디오 전사는 whisper 계열 도구가 있을 때만 선택적으로 사용, 없으면 "음성 내용 미확보"로 표기
-- Claude Code·codex·goose 공용이며 런타임별 변형본을 두지 않음. 스킬 실행 중 자신·다른 스킬 사본을 수정하지 않음
+- 단순 첨부, 일반 요약, 장면·소리 질문, 피드백은 기본 영상 기능이 처리합니다. 문서화나 정밀 분석에는 이 스킬이 기본 영상 인식(지원되는 Codex 환경에서는 `video-understanding`)을 활용해 조작과 수치를 검증합니다.
+- 정밀 분석 결과는 대화로 답하고, 문서화를 요청할 때만 `.md` 파일을 만듭니다.
+- 오프라인 요청, 외부 전송 제한, 지원되지 않는 형식 또는 기본 도구를 쓸 수 없는 경우에는 접근 가능한 로컬 원본을 `ffmpeg`/`ffprobe`로 분석합니다. 로컬 경로를 영상 도구에 넘기면 메타데이터 조회만으로도 업로드될 수 있습니다.
+- 필요한 음성은 직접 확인하고, 로컬 전사가 필요할 때는 설치된 Whisper 계열 도구를 사용합니다. 오디오 트랙이 없는 경우와 음성 내용을 확인하지 못한 경우를 구분합니다.
+- Claude Code·Codex·goose 공용이며 런타임별 변형본을 두지 않습니다. 스킬 실행 중 자신이나 다른 스킬 사본을 수정하지 않습니다.
 
 ## 포함하지 않는 것
 
